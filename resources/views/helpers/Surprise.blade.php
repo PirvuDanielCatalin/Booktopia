@@ -23,14 +23,9 @@
                         </h1>
                     </div>
                     <div class="shop-footer text-center ml-4 mr-4 mb-4">
-                        <div>
-                            Admin Account<br>
-                            User: <b>daniel.catalin.pirvu@gmail.com</b><br>
-                            Password: <b>booktopia123</b>
-                        </div>
                         <br>
                         <a class="btn btn-outline-secondary w-50"
-                           href="{{ route('shop', ['alt' => 1 ]) }}"
+                           href="{{ route('shop') }}"
                            role="button">
                             @lang('dictionary.general.shopping-cart.go-to-shop')
                         </a>

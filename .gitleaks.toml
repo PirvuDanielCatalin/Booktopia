@@ -1,0 +1,16 @@
+title = gitleaks allowlist
+
+# Historical, already-public material that gitleaks default rules flag in the
+# pre-2026 git history:
+#  - booktopia.sql: sanitized dev dump (demo accounts, demo bcrypt hash);
+#    the pre-sanitization revision still exists in history.
+#  - readme.md: the old Romanian readme contained a hardcoded APP_KEY that
+#    was removed when the README was rewritten in 2026.
+# The sanitized current versions of these files must stay clean; only the
+# historical paths above are allowed.
+[allowlist]
+description = "Historical sanitized / already-public dev material"
+paths = [
+  '''booktopia\.sql''',
+  '''readme\.md''',
+]

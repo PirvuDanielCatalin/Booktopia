@@ -16,8 +16,8 @@ class StockController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth')->except(["split"]);
-        $this->middleware('isAdminOrPartner')->except(["split"]);
+        $this->middleware('auth');
+        $this->middleware('isAdminOrPartner');
     }
 
     public function get_stock(Request $request)
@@ -33,19 +33,6 @@ class StockController extends Controller
         return ['book' => $book, 'requirement_status' => $requirement_status];
     }
 
-    public function split(Request $request)
-    {
-        if ($request->get("data")) {
-            return DB::table('profiles')->select('*')->get();
-        }
-        return "";
-    }
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         if (Auth::user()->isAdmin()) {

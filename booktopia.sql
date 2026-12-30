@@ -22,15 +22,6 @@ SET time_zone = "+00:00";
 -- Database: `booktopia`
 --
 
-DELIMITER $$
---
--- Functions
---
-CREATE DEFINER=`root`@`localhost` FUNCTION `F` (`var` INT) RETURNS VARCHAR(30) CHARSET latin1 NO SQL
-RETURN TO_BASE64("@booktopia.com")$$
-
-DELIMITER ;
-
 -- --------------------------------------------------------
 
 --
@@ -261,14 +252,14 @@ CREATE TABLE `books_comments` (
 --
 
 INSERT INTO `books_comments` (`book_comment_id`, `user_id`, `book_id`, `approvals`, `text`, `date`) VALUES
-(3, 5, 12, 0, 'a treia e cu nororcs\n\n\nÎ\n\nș', '2019-05-27'),
+(3, 5, 12, 0, 'The third one is the winner!\n\n\nGreat book\n\nRecommended', '2019-05-27'),
 (4, 5, 12, 0, 'qwertyuiopq', '2019-05-27'),
-(5, 5, 12, 0, 'ă î â ș țqqqqqq', '2019-05-27'),
-(8, 5, 12, 1, 'ceva', '2019-05-27'),
-(9, 6, 12, 1, 'comentariu de la client', '2019-05-31'),
+(5, 5, 12, 0, 'Test comment with unicode', '2019-05-27'),
+(8, 5, 12, 1, 'Something good', '2019-05-27'),
+(9, 6, 12, 1, 'Comment from the client', '2019-05-31'),
 (10, 9, 161, 2, 'My first comment on this book. ^_^', '2019-06-02'),
-(11, 9, 164, 1, 'Primul comentariu de la cartea cu id 164', '2019-06-02'),
-(12, 9, 152, 0, 'primul comentariu Daniel', '2019-06-13');
+(11, 9, 164, 1, 'First comment on the book with id 164', '2019-06-02'),
+(12, 9, 152, 0, 'First comment by demo user', '2019-06-13');
 
 -- --------------------------------------------------------
 
@@ -422,9 +413,9 @@ CREATE TABLE `profiles` (
 --
 
 INSERT INTO `profiles` (`profile_id`, `first_name`, `last_name`, `phone`, `adress`, `photo`, `wallet`, `wishlist`, `user_id`) VALUES
-(1, 'Daniel', 'Pirvu', '0711111111', 'Str. Independentei Nr.7', NULL, 0, NULL, 5),
+(1, 'Demo', NULL, NULL, 'Demo Street No. 1', NULL, 0, NULL, 5),
 (4, 'Client', NULL, NULL, NULL, NULL, 0, '117, 12, 118', 6),
-(5, 'Daniel', 'Pîrvu', '0722222222', 'Str Dunarii Nr 6', NULL, 147, '12, 142, 196, 117, 220', 9),
+(5, 'Demo', NULL, NULL, 'Demo Street No. 2', NULL, 147, '12, 142, 196, 117, 220', 9),
 (6, 'Partner', NULL, NULL, NULL, NULL, 0, NULL, 7);
 
 -- --------------------------------------------------------
@@ -496,7 +487,7 @@ CREATE TABLE `roles` (
 
 INSERT INTO `roles` (`role_id`, `name`) VALUES
 (1, 'Client'),
-(2, 'Partener'),
+(2, 'Partner'),
 (3, 'Admin');
 
 -- --------------------------------------------------------
@@ -653,13 +644,13 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
-(5, 'Admin', 'admin@booktopia.com', '$2a$07$lxvHXkvew3Y9mosQIdrJDuey0mRlF.UxbPsJd5y.WvpduyLijmYua', 'A3MP8yoSlLaG3WUvNBhwXB1W6uFcoUPzAqnM8Buqj2VZTVcfEAtOIFVbSQA0', '2018-12-24 11:11:46', '2018-12-24 11:11:46'),
-(6, 'Client', 'client@booktopia.com', '$2a$07$FP3Ua55RvWdXLMqUEgJENeoRGtFQK5hZsLN8qFIxqY6QkIeVgM25m', '7Z4fhEcoy2LoiCC0Brk5aYByoMrHpl2oO5NVVGy4L2zfFUwd1uBJI2QSHeeO', '2018-12-28 16:24:06', '2018-12-28 16:24:06'),
-(7, 'Partner', 'partener@booktopia.com', '$2a$07$m2OevQrVgP88pc5gkkICbu3BtSF8skxCsSpcz4XbQ6TF1W1l4hUvC', 'XVC2W3ICy82lIDwJ7p2oFvLHZWYvQYlyrgBOLYWVzMB7c7Ea4AhsZZ6GFI5e', '2019-01-13 09:21:20', '2019-01-13 09:21:20'),
-(9, 'Daniel', 'daniel.catalin.pirvu@gmail.com', '$2a$07$4nZnXcHXJYBTavLHPVr3h.JQw3Z0152O0NCytGftbDVHN5eL1J1Fq', '3ZlP6MZRf34IZ3fact34Sb3f2FpCEKUhlhOdp4sAY20Atq5e5bTWYjIDY1JJ', '2019-05-31 15:26:31', '2019-10-27 14:49:12'),
-(10, 'Partener2', 'partener2@booktopia.com', '$2a$07$gmrO56g9Xmy2okH2QqlIMetJ/QXg5brEqi8hzSZki4T4oKU7EThn6', 'GFPyjDA47Xfmf2LnaGg4nXJvlzl1A6AoxkBiPXhMXytQXA2wDeTg4NuGmSdj', '2019-06-03 07:16:19', '2019-06-03 07:16:19'),
-(469, 'Radu', 'pp89@gmail.com', '$2a$07$i6wJAvTBUmlVM8LNY7KlWuAB3G.ANlqfiVuUSAfBCoP22UugVdyK2', NULL, '2019-01-20 12:08:06', '2019-01-20 12:08:06'),
-(470, 'User_Nou', 'usernou@booktopia.com', '$2a$07$4Ztgvp0ElobTq2JGbTXzDOm9fH0BupxmIuZaWcjnR2nt11Y5WA4rS', 'I080bn5uPfaFtK14l1ZaqWFBzHesKjsd2UHioL56SAWqZhxbtqBb92J7dSAo', '2019-11-30 15:41:25', '2019-11-30 15:41:25');
+(5, 'Admin', 'admin@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2018-12-24 11:11:46', '2018-12-24 11:11:46'),
+(6, 'Client', 'client@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2018-12-28 16:24:06', '2018-12-28 16:24:06'),
+(7, 'Partner', 'partner@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-01-13 09:21:20', '2019-01-13 09:21:20'),
+(9, 'Demo User 2', 'demo2@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-05-31 15:26:31', '2019-10-27 14:49:12'),
+(10, 'Partner 2', 'partner2@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-06-03 07:16:19', '2019-06-03 07:16:19'),
+(469, 'Demo User 3', 'demo3@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-01-20 12:08:06', '2019-01-20 12:08:06'),
+(470, 'New User', 'newuser@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-11-30 15:41:25', '2019-11-30 15:41:25');
 
 -- --------------------------------------------------------
 

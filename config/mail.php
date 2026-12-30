@@ -56,7 +56,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'booktopia.contact@gamil.com'),
+        'address' => env('MAIL_FROM_ADDRESS', 'booktopia.contact@gmail.com'),
         'name' => env('MAIL_FROM_NAME', 'Booktopia Contact'),
     ],
 

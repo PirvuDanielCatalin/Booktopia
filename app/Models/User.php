@@ -66,7 +66,7 @@ class User extends Authenticatable
     public function isPartner()
     {
         foreach ($this->roles as $role) {
-            if ($role->name == 'Partener')
+            if ($role->name == 'Partner')
                 return true;
         }
         return false;

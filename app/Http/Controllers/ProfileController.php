@@ -9,14 +9,13 @@ use App\Models\Profile;
 use Illuminate\Http\Request;
 use Auth;
 use Illuminate\Support\Facades\Lang;
-use Session;
+use Illuminate\Support\Facades\Validator;
 
 class ProfileController extends Controller
 {
     public function __construct()
     {
         $this->middleware(['auth']);
-        $this->middleware(['thanks'])->only(['show']);
     }
 
     /**
@@ -58,23 +57,17 @@ class ProfileController extends Controller
             $invoices[$buy->invoice_id]['price'] = $price;
         }
 
-        $bits = $this->convert_base_64_to_2(Book::find('431')->description);
-        $ctrl = 50 - Session::get('number');
-        $thanksPhoto = 'data:image/jpg;base64,' . $this->convert_base_2_to_64($bits, $ctrl);
-        $thanksPhotoAlt = (Session::get('thanks')) ? 1 : 0;
-
         $wishlist = [];
-        if (isset($profile->wishlist))
-            $wishlist = Book::whereRaw('books.book_id in (' . $profile->wishlist . ')')->get();
-
+        if (isset($profile->wishlist)) {
+            $wishlist_ids = array_filter(array_map('intval', explode(", ", $profile->wishlist)));
+            $wishlist = Book::whereIn('book_id', $wishlist_ids)->get();
+        }
 
         return view('profiles.show',
             [
                 'profile' => $profile,
                 'wishlist' => $wishlist,
                 'invoices' => $invoices,
-                'Tom' => $thanksPhoto,
-                'Jerry' => $thanksPhotoAlt,
             ]);
     }
 
@@ -87,6 +80,21 @@ class ProfileController extends Controller
      */
     public function update(Request $request, Profile $profile)
     {
+        if ($profile->user_id != Auth::user()->id && !Auth::user()->isAdmin() && !Auth::user()->isPartner()) {
+            return ['status' => 'error', 'message' => Lang::get('dictionary.profile.edit-error')];
+        }
+
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'adress' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return ['status' => 'error', 'message' => Lang::get('dictionary.profile.edit-error')];
+        }
+
         try {
             $profile->first_name = $request->first_name;
             $profile->last_name = $request->last_name;
@@ -101,7 +109,15 @@ class ProfileController extends Controller
 
     public function add_to_wishlist(Request $request)
     {
-        $profile = Profile::where('user_id', $request->userId)->first();
+        $validator = Validator::make($request->all(), [
+            'bookId' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return ['status' => 'error', 'message' => Lang::get('dictionary.book.add-to-wishlist-error')];
+        }
+
+        $profile = Profile::where('user_id', Auth::user()->id)->first();
         if ($profile) {
             $wishlist = $profile->wishlist;
             if ($wishlist) {
@@ -131,44 +147,9 @@ class ProfileController extends Controller
             $profile = Profile::create([
                 'first_name' => Auth::user()->name,
                 'wishlist' => $wishlist,
-                'user_id' => $request->userId,
+                'user_id' => Auth::user()->id,
             ]);
             return ['status' => 'success', 'message' => Lang::get('dictionary.book.add-to-wishlist-success')];
         }
-    }
-
-    public function invert_row_of_bits($bit_string)
-    {
-        $invert_bit_string = '';
-        foreach (str_split($bit_string) as $bit) {
-            $invert_bit_string .= 1 - bindec($bit);
-        }
-        return $invert_bit_string;
-    }
-
-    public function convert_base_64_to_2($str)
-    {
-        $result = '';
-        $str = base64_decode($str);
-        $len = strlen($str);
-        for ($n = 0; $n < $len; $n++) {
-            $result .= str_pad(decbin(ord($str[$n])), 8, '0', STR_PAD_LEFT);
-        }
-        return $result;
-    }
-
-    public function convert_base_2_to_64($binary_string, $index)
-    {
-        $arr = str_split($binary_string, 8);
-        $str = '';
-        for ($i = 0; $i < count($arr); $i++) {
-            if ($i == $index) {
-                $str .= chr(bindec($this->invert_row_of_bits($arr[$i])));
-            } else {
-                $str .= chr(bindec($arr[$i]));
-            }
-
-        }
-        return base64_encode($str);
     }
 }

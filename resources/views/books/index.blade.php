@@ -32,11 +32,6 @@
                             </script>
                         @endif
                         <div class="pb-3">
-                            @if(Auth::user()->isAdmin())
-                                <button class="btn btn-outline-secondary import-books-btn">
-                                    <i class="fas fa-file-upload"></i> @lang('dictionary.book.actions.import-from-CSV')
-                                </button>
-                            @endif
                             <button class="btn btn-outline-primary add-book-btn">
                                 <i class="fas fa-plus"></i> @lang('dictionary.book.actions.add')
                             </button>

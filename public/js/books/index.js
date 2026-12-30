@@ -2,9 +2,6 @@ $(function () {
     $('.add-book-btn').on('click', function () {
         window.location = '/books/create';
     });
-    $('.import-books-btn').on('click', function () {
-        window.location = '/books/import-from-CSV';
-    });
 
     $('.modal-opener').on('click', function () {
         $('#confirmDeleteBook').attr('book-id', $(this).attr('book-id'));

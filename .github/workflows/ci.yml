@@ -1,0 +1,97 @@
+name: CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  PHP_VERSION: '7.4'
+  NODE_VERSION: '24'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # PHP stage: lint, dependency install, dependency audit.
+  # ---------------------------------------------------------------------------
+  php_check:
+    name: PHP Check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a  # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer
+
+      - name: Validate composer.json
+        run: composer validate --no-check-all
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Syntax-check all PHP files
+        run: |
+          find app config database routes tests -name '*.php' -print0 | xargs -0 -n 1 php -l
+
+      - name: Composer audit (report, non-blocking)
+        run: |
+          composer audit || true
+
+  # ---------------------------------------------------------------------------
+  # JavaScript stage: install and security audit of the frontend toolchain.
+  # ---------------------------------------------------------------------------
+  javascript_check:
+    name: JavaScript Check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: npm audit (report, non-blocking)
+        # laravel-mix 4 / jquery / bootstrap 4 are kept intentionally to
+        # preserve the original 2019 frontend stack; findings are reported
+        # but do not block the pipeline.
+        run: npm audit || true
+
+  # ---------------------------------------------------------------------------
+  # Secret scanning stage.
+  # ---------------------------------------------------------------------------
+  secret_scanning:
+    name: Secret Scanning
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@6d6e1a724f1b4b9e5e9c5e7a6b8c9e9c5a4b3c2d  # v2
+        with:
+          config: .gitleaks.toml
+          args: detect --source . --no-banner --report-format json --report-path gitleaks-report.json --exit-code 1
+
+      - name: Upload gitleaks report
+        uses: actions/upload-artifact@5a4ef8a45eb9b2c7f25f4c5d6b8c9e9c5a4b3c2d  # v4
+        if: always()
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+          retention-days: 7

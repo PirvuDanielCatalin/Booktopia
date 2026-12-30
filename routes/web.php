@@ -15,12 +15,11 @@ Route::get('/home', function () {
 Route::get('/clear-cache', function () {
     Artisan::call('cache:clear');
     return "Cache is cleared";
-});
+})->middleware(['auth', 'isAdmin']);
 Route::get('/session-flush', function () {
     \session()->flush();
     return "Session is cleared";
-});
-Route::get('/update-book-descriptions', 'ShopController@update_books_description')->name('update_books_description');
+})->middleware(['auth', 'isAdmin']);
 
 // Shop
 Route::get('/', 'ShopController@index')->name('shop');
@@ -31,9 +30,7 @@ Route::post('shopping-cart', 'ShopController@shopping_cart')->name('shopping-car
 Route::get('shopping-cart', 'ShopController@shopping_cart')->name('shopping-cart');
 Route::get('contact', 'ShopController@contact')->name('contact');
 Route::get('control-panel', 'ShopController@control_panel')->name('control-panel');
-Route::get('taxes/{tax}', 'ShopController@taxes');
-Route::post('contact-email', 'ShopController@contactemail')->name('contact-email');
-Route::get('split', 'StockController@split')->name('split');
+Route::post('contact-email', 'ShopController@contactemail')->name('contact-email')->middleware('throttle:5,60');
 Route::get('large-map', 'ShopController@show_large_map')->name('large-map');
 
 // Users
@@ -44,7 +41,6 @@ Route::post('users/update-role', 'UserController@update_role')->name('users.upda
 // Books
 Route::get('books/sample', 'BookController@sample')->name('books.sample');
 Route::post('books/drag-and-drop-upload', 'BookController@drag_and_drop_upload')->name('books.drag-and-drop-upload');
-Route::get('books/import-from-CSV', 'BookController@import_from_CSV')->name('books.import-from-CSV');
 Route::resource('books', 'BookController');
 Route::post('books/rate', 'BookController@rate')->name('books.rate');
 
@@ -71,7 +67,7 @@ Route::post('invoices/exportPDF', 'InvoiceController@exportPDF')->name('exportPD
 
 // Requirements
 Route::resource('requirements', 'RequirementController');
-Route::post('requirements/get-requirement', 'RequirementController@get_requirement')->name('categories.get-requirement');
+Route::post('requirements/get-requirement', 'RequirementController@get_requirement')->name('requirements.get-requirement');
 
 // Stocks
 Route::resource('stocks', 'StockController');

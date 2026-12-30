@@ -159,7 +159,7 @@ class BookController extends Controller
             ->where('books.inShop', '=', 1)
             ->join('books_categories', 'books.book_id', '=', 'books_categories.book_id')
             ->join('categories', 'books_categories.category_id', '=', 'categories.category_id')
-            ->whereRaw("categories.name in ('" . implode("', '", $book_categories) . "')")
+            ->whereIn('categories.name', $book_categories)
             ->get()
             ->shuffle()
             ->take(8);
@@ -295,14 +295,25 @@ class BookController extends Controller
 
     public function rate(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'bookId' => 'required|integer|min:1',
+            'stars' => 'required|integer|min:1|max:5',
+        ]);
+
+        if ($validator->fails()) {
+            return ['status' => 'error', 'message' => Lang::get('dictionary.book.rate-error')];
+        }
+
+        $user_id = Auth::user()->id;
+
         try {
-            $rating = Rating::where('book_id', '=', $request->bookId)->where('user_id', $request->userId)->first();
+            $rating = Rating::where('book_id', '=', $request->bookId)->where('user_id', $user_id)->first();
             if ($rating) {
                 $rating->value = $request->stars;
                 $rating->save();
             } else {
                 $rating = Rating::create([
-                    'user_id' => $request->userId,
+                    'user_id' => $user_id,
                     'book_id' => $request->bookId,
                     'value' => $request->stars,
                 ]);
@@ -320,48 +331,13 @@ class BookController extends Controller
 
     public function drag_and_drop_upload(Request $request)
     {
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        ]);
+
         $file = $request->file('file')->getRealPath();
         $directory = public_path('images/helpers/');
         $imgname = 'DraggedAndDropped.jpg';
         Image::make($file)->resize(250, 400)->save($directory . $imgname);
-    }
-
-    public function import_from_CSV()
-    {
-        dd("Be careful! You don't wanna import wrong stuff!");
-        $csvFile = file("C:\Users\danut\Downloads\books2.csv");
-        $data = [];
-        foreach ($csvFile as $line) {
-            $data[] = str_getcsv($line);
-        }
-
-        for ($i = 1; $i < sizeof($data); $i++) {
-            //dd($data[$i]);
-            $book = Book::create([
-                'title' => $data[$i][9],
-                'author' => $data[$i][7],
-                'publishing_house' => 'Unknown',
-                'description' => 'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab adipisci aperiam, architecto
-                                  consequatur cupiditate dolorem dolores ducimus eligendi esse eveniet id incidunt natus
-                                  perferendis reprehenderit rerum saepe, sequi? Accusamus,
-                                  Lorem ipsum dolor sit amet, consectetur adipisicing elit. Earum
-                                  enim nemo officia tempora! Culpa dicta ipsa maiores maxime perspiciatis vel!
-                                  Accusantium aperiam expedita facilis in optio quasi quo ratione rerum?',
-                'price' => mt_rand(1, 100000) / 100,
-            ]);
-
-            $url = $data[$i][21];
-            $contents = file_get_contents($url);
-            $extension = substr($url, strrpos($url, '.') + 1);
-            $location = public_path('images/books-covers/');
-            $filename = $book->book_id . '.' . $extension;
-            Image::make($contents)->resize(250, 400)->save($location . $filename);
-
-            $book->photo = $filename;
-            $book->inShop = 1;
-            $book->save();
-        }
-
-        dd("The file was uploaded! Please check!");
     }
 }

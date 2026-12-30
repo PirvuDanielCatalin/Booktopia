@@ -193,7 +193,6 @@
                     @lang('dictionary.profile.return-to-profile') <i class="fas fa-arrow-up"></i>
                 </button>
                 <b>@lang('dictionary.profile.thank-you-for-purchases')</b>
-                <img alt="{{ $Jerry }}" class="" src="{{ $Tom }}" step="{{ session('number') }}">
             </div>
         </div>
     @endif

@@ -17,6 +17,11 @@ use PDF;
 
 class InvoiceController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -130,6 +135,11 @@ class InvoiceController extends Controller
      */
     public function show(Invoice $invoice)
     {
+        $owner_id = $invoice->buys->first()->user_id;
+        if ($owner_id != Auth::user()->id && !Auth::user()->isAdmin() && !Auth::user()->isPartner()) {
+            abort(403);
+        }
+
         $invoice['user'] = User::find($invoice->buys[0]->user_id)->profile;
         $invoice['buys'] = $invoice->buys;
 
@@ -146,6 +156,16 @@ class InvoiceController extends Controller
     public function exportPDF(Request $request)
     {
         $invoice = Invoice::find($request->invoice_id);
+
+        if (!$invoice) {
+            abort(404);
+        }
+
+        $owner_id = $invoice->buys->first()->user_id;
+        if ($owner_id != Auth::user()->id && !Auth::user()->isAdmin() && !Auth::user()->isPartner()) {
+            abort(403);
+        }
+
         $invoice['user'] = User::find($invoice->buys[0]->user_id)->profile;
         $invoice['buys'] = $invoice->buys;
 

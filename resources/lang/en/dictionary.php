@@ -90,7 +90,6 @@ return [
             'see-details' => 'See details',
             'exportExcel-books' => 'Export books (XLSX)',
             'exportPDF-books' => 'Export books (PDF)',
-            'import-from-CSV' => 'Import from CSV',
         ],
         'forms' => [
             'create' => 'Create new book',
@@ -106,6 +105,7 @@ return [
         'rate-error' => 'The book rating failed!',
         'add-to-wishlist-success' => 'The book was added to your wishlist!',
         'add-to-wishlist-already' => 'The book already exists in your wishlist!',
+        'add-to-wishlist-error' => 'The book could not be added to your wishlist!',
     ],
     'user' => [
         'name' => 'Name',

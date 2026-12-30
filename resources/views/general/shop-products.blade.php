@@ -52,7 +52,7 @@
                 </div>
                 <div class="filter-panel-div">
                     <div class="filter-panel-item">
-                        <label alt="YuuB">
+                        <label>
                             <input type="checkbox" name="price_filters_panel[]"
                                 {!!  (isset($price_filters) && in_array("< 30", $price_filters))
                                 ? "value='< 30' checked"
@@ -62,7 +62,7 @@
                         </label>
                     </div>
                     <div class="filter-panel-item">
-                        <label alt="sqT6">
+                        <label>
                             <input type="checkbox" name="price_filters_panel[]"
                                 {!! (isset($price_filters) && in_array("BETWEEN 30 AND 60", $price_filters))
                                  ? 'value="BETWEEN 30 AND 60" checked'
@@ -72,7 +72,7 @@
                         </label>
                     </div>
                     <div class="filter-panel-item">
-                        <label alt="mtcS">
+                        <label>
                             <input type="checkbox" name="price_filters_panel[]"
                                 {!! (isset($price_filters) && in_array("BETWEEN 60 AND 100", $price_filters))
                                  ? 'value="BETWEEN 60 AND 100" checked'
@@ -82,7 +82,7 @@
                         </label>
                     </div>
                     <div class="filter-panel-item">
-                        <label alt="s70D">
+                        <label>
                             <input type="checkbox" name="price_filters_panel[]"
                                 {!! (isset($price_filters) && in_array("> 100", $price_filters))
                                 ? 'value="> 100" checked'
@@ -90,48 +90,6 @@
                             >
                             > 100 @lang('dictionary.general.currency')
                         </label>
-                    </div>
-                </div>
-            </div>
-            <div aria-hidden="true"
-                 aria-labelledby="DBCredentialsModalLabel"
-                 class="modal fade"
-                 id="DBCredentialsModal"
-                 role="dialog"
-                 tabindex="-1">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-body">
-                            <script defer>
-                                window.onload = function () {
-                                    $pressedKeys = [];
-                                    $(document.body).keydown(function (evt) {
-                                        if ($('input.form-control[placeholder=Search]').parent().find('div').is(":hover")) {
-                                            var index = $pressedKeys.indexOf(evt.keyCode);
-                                            if (index === -1) {
-                                                $pressedKeys.push(evt.keyCode);
-                                                if ($pressedKeys.toString() === "65,68,77,73,78") {
-                                                    $str = '';
-                                                    $('.price-filters-panel .filter-panel-item label').toArray().forEach(
-                                                        function (elem) {
-                                                            $str += $(elem).attr('alt');
-                                                        });
-                                                    $div = $('<div class="text-center">\n' +
-                                                        'DB Account<br>\n' +
-                                                        'User: <b>root</b><br>\n' +
-                                                        'Password: <b>' + $str + '</b>\n' +
-                                                        '</div>');
-                                                    $('#DBCredentialsModal .modal-body').append($div);
-                                                    $('#DBCredentialsModal').modal();
-                                                }
-                                            }
-                                        } else {
-                                            $pressedKeys = [];
-                                        }
-                                    });
-                                }
-                            </script>
-                        </div>
                     </div>
                 </div>
             </div>

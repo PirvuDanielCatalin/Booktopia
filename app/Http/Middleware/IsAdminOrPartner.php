@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Auth;
 
-class isAdminOrPartner
+class IsAdminOrPartner
 {
     /**
      * Handle an incoming request.
@@ -16,8 +16,10 @@ class isAdminOrPartner
      */
     public function handle($request, Closure $next)
     {
-        if(!Auth::user()->isAdmin() && !Auth::user()->isPartner())
+        if (!Auth::check() || (!Auth::user()->isAdmin() && !Auth::user()->isPartner())) {
             return redirect('/notAdmin');
+        }
+
         return $next($request);
     }
 }

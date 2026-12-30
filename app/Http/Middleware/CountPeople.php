@@ -16,18 +16,18 @@ class CountPeople
      */
     public function handle($request, Closure $next)
     {
-        $ip = $_SERVER['REMOTE_ADDR']; // Ip vizitator curent
-        $visitor = Stat::where('value',$ip)->first(); // Cautam in BD daca exista vizitatorul
-        if($visitor == null){ // Daca nu se gaseste, salvam vizitatorul
+        $ip = $request->ip(); // Current visitor's IP
+        $visitor = Stat::where('value', $ip)->first(); // Look up whether this visitor already exists in the database
+        if ($visitor == null) { // If not found, store the visitor
             $stat = new Stat();
             $stat->name = 'Visitor';
             $stat->value = $ip;
             $stat->save();
         }
 
-        $visits = Stat::where('name','visits')->first(); // Extragem nr de accesari
+        $visits = Stat::where('name', 'visits')->first(); // Read the total number of visits
         $visits->value = $visits->value + 1;
-        $visits->save(); // Incrementam nr de accesari si actualizam BD
+        $visits->save(); // Increment the total and persist it to the database
 
         return $next($request);
     }
