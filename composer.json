@@ -12,7 +12,7 @@
         "ext-json": "*",
         "barryvdh/laravel-dompdf": "^3.0",
         "intervention/image-laravel": "^4.0",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.74",
         "laravel/tinker": "^2.9",
         "maatwebsite/excel": "^3.1|^4.0",
         "mews/purifier": "^3.4"
