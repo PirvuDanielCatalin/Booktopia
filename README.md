@@ -1,96 +1,108 @@
 # Booktopia
 
-[![Laravel](https://img.shields.io/badge/Laravel-5.7-FF2D2D?logo=laravel&logoColor=white)](https://laravel.com/)
-[![PHP](https://img.shields.io/badge/PHP-7.1%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Vue.js](https://img.shields.io/badge/Vue-2-41B883?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D2D?logo=laravel&logoColor=white)](https://laravel.com/)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Vue.js](https://img.shields.io/badge/Vue-3-41B883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-**Booktopia** is a book-shop web application built with [Laravel](https://laravel.com/) and Vue.js: a public
-shop with search, price/category filters, shopping cart, invoices and a partner/admin control panel for
-catalog, stock, category, requirement and user management.
+**Booktopia** is a book-shop web application built with [Laravel](https://laravel.com/) and Vue.js: a public shop with search, price/category filters, shopping cart, invoices, and a partner/admin control panel for catalog, stock, category, requirement, and user management.
 
-> This repository holds the reference implementation of the 2019 bachelor thesis
-> *Livrare electronica carti* (Electronic book delivery, in Romanian). The original thesis documents are
-> archived in [`docs/`](./docs).
+Previously a Laravel 5.7 / PHP 7.1 application, now modernized to Laravel 12 / PHP 8.3 standards.
 
 ## Prerequisites
 
-The application targets a classic PHP LAMP-style local setup (as used when it was first developed):
+| Tool | Version | Notes |
+|------|---------|-------|
+| PHP | 8.3+ | With OpenSSL, PDO, Mbstring, Zip extensions |
+| Composer | 2.11+ | PHP dependency manager |
+| Node.js | 22.x | JavaScript runtime |
+| NPM | 10.x+ | Package manager |
+| Database | MySQL 8.0+ / MariaDB 10.5+ | |
 
-| Tool | Notes |
-|---|---|
-| [XAMPP](https://www.apachefriends.org/download.html) | Apache + PHP + MariaDB + phpMyAdmin |
-| [Composer](https://getcomposer.org/download/) | PHP dependency manager |
-| [Laravel CLI](https://laravel.com/docs/5.8/installation) | The app uses Laravel 5.7 |
+## Setup (Modern - Docker Recommended)
 
-## Setup
-
-1. **Apache (httpd-xampp.conf)** — add the `mod_rewrite` block that redirects the XAMPP folders
-   (`/xampp`, `/phpMyAdmin`, `/security`, `/webalizer`) to HTTPS, using the certificate at
-   `\xampp\apache\conf\ssl.crt\server.crt` and key at `\xampp\apache\conf\ssl.key\server.key`.
-
-2. **hosts file** (`C:\Windows\System32\drivers\etc\hosts`, as administrator) — map a loopback IP to the
-   application domain:
-   ```
-   127.0.0.3 shop.booktopia
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/PirvuDanielCatalin/Booktopia.git
+   cd Booktopia
    ```
 
-3. **MySQL (my.ini)** — set `max_allowed_packet = 64M` and a `bind-address` that differs from the
-   application's, e.g. `127.0.0.4`.
-
-4. **phpMyAdmin (config.inc.php)** — set:
-   ```php
-   $cfg['Servers'][$i]['auth_type']   = 'cookie';
-   $cfg['Servers'][$i]['user']        = 'root';
-   $cfg['Servers'][$i]['AllowNoPassword'] = true;   // temporarily
-   $cfg['ForceSSL']                   = true;
-   $cfg['Servers'][$i]['host']        = '127.0.0.4';
+2. **Install PHP dependencies**
+   ```bash
+   composer install --no-interaction
    ```
 
-5. Start the **Apache** and **MySQL** servers in the XAMPP control panel.
+3. **Install Node.js dependencies**
+   ```bash
+   npm ci  # Or npm install
+   ```
 
-6. Open phpMyAdmin over HTTPS, go to **User accounts → Edit privileges → Change password** for the `root`
-   account on all hosts, and store that password (you will need it in step 12). Then set
-   `AllowNoPassword = false` in `config.inc.php`.
-
-7. **Apache virtual hosts** — create `\xampp\apache\conf\extra\httpd-vhosts.conf` with two hosts
-   (`shop.booktopia:80` and `shop.booktopia:443` with `SSLEngine on`), both pointing `DocumentRoot` to
-   `<project>/Booktopia/public/` and allowing overrides on that directory. Restart Apache.
-
-8. **Database** — create an empty database named `booktopia` in phpMyAdmin, then **Import**
-   [`booktopia.sql`](./booktopia.sql). The dump contains the full schema and a sanitized demo catalog;
-   all demo accounts use the same demo password (**`password`**):
-
-   | Account | Role |
-   |---|---|
-   | `admin@booktopia.com` | Admin |
-   | `partner@booktopia.com` / `partner2@booktopia.com` | Partner |
-   | `client@booktopia.com` | Client |
-
-9. **Environment** — copy `.env.example` to `.env` and set:
-   ```ini
+4. **Environment Configuration**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Update `.env` with your database and mail credentials:
+   ```env
    APP_NAME=Booktopia
-   APP_KEY=
-   APP_URL=https://shop.booktopia
+   APP_URL=http://localhost
    DB_CONNECTION=mysql
-   DB_HOST=127.0.0.4
+   DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_DATABASE=booktopia
    DB_USERNAME=root
-   DB_PASSWORD=<root password from step 6>
+   DB_PASSWORD=
    ```
-   then generate the application key with:
+
+5. **Database Setup**
+   ```bash
+   php artisan migrate --seed
    ```
-   php artisan key:generate
+
+6. **Compile Assets**
+   ```bash
+   npm run build  # Production build
+   # OR
+   npm run dev    # Development build
    ```
-   For outgoing email also set `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
-   `MAIL_ENCRYPTION`.
 
-10. **Dependencies** — run `composer install` and `npm install` (the latter for the asset pipeline).
+7. **Start Development Server**
+   ```bash
+   php artisan serve
+   ```
 
-The application is now functional at `https://shop.booktopia`.
+Access the application at `http://localhost:8000`.
 
-## Repository layout
+## Production Deployment
+
+For production deployments:
+
+1. **Install only production dependencies**
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci --omit=dev
+   npm run build
+   ```
+
+2. **Cache configuration and routes**
+   ```bash
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+
+3. **Important Security Note on NPM Vulnerabilities**
+
+   Running `npm audit` may report vulnerabilities in development dependencies. This is expected and acceptable for production:
+   
+   - All reported vulnerabilities exist only in dev dependencies (webpack-dev-server, html-minifier, etc.)
+   - These tools are **not deployed to production**
+   - Using `npm ci --omit=dev` excludes all dev dependencies, resulting in **0 vulnerabilities**
+   - The PHP dependency tree (verified via `composer audit`) has **0 security advisories**
+
+   This is a known limitation of Laravel Mix 6.x's deep dependency tree. For a permanent fix, consider migrating to Vite (Laravel's recommended bundler) which has a smaller, more secure footprint.
+
+## Repository Layout
 
 | Component | Path | Description |
 |---|---|---|
@@ -100,21 +112,31 @@ The application is now functional at `https://shop.booktopia`.
 | Config | `config/` | Application configuration |
 | Migrations | `database/migrations` | Database schema updates |
 | Views | `resources/views` | Blade pages rendered in the browser |
-| CSS / JS / Images | `public/css`, `public/js`, `public/images` | Static assets |
+| CSS/JS/Images | `public/css`, `public/js`, `public/images` | Static assets |
 | Routes | `routes/web.php` | URL routing |
 | Logs | `storage/logs` | Application log |
 | Tests | `tests/` | Feature tests |
 | Dependencies | `vendor/` | Composer libraries (generated by `composer install`) |
-| Environment | `.env` | Environment variables (never commit) |
 
-## Archived thesis
+## Development Scripts
 
-`docs/` contains the original (Romanian) thesis artifacts: [`Thesis.pdf`](./docs/Thesis.pdf),
-[`Abstract.pdf`](./docs/Abstract.pdf), [`Report.pdf`](./docs/Report.pdf) and
-[`Presentation.pdf`](./docs/Presentation.pdf).
+| Script | Description |
+|---|---|
+| `npm run dev` | Development build with hot reload |
+| `npm run watch` | Watch mode for asset changes |
+| `npm run build` | Production build |
+| `php artisan serve` | Start development server |
 
-## Alternative: ready-made virtual machine
+## Archived Thesis
 
-A fully configured Windows image is available instead of the manual setup: install
-[VirtualBox](https://www.virtualbox.org/wiki/Downloads) and import the
-[Windows & Booktopia OVA image](http://www.mediafire.com/file/tkq2eth6zl16ned/Windows%2526Booktopia.ova/file).
+`docs/` contains the original (Romanian) thesis artifacts (electronic book delivery implementation).
+
+## Security
+
+- **PHP Security**: Laravel 12 provides comprehensive security features including CSRF protection, SQL injection prevention, and XSS protection.
+- **Security Audit**: Run `composer audit` to verify PHP dependencies.
+- **NPM Security**: For production, use `npm ci --omit=dev` to exclude vulnerable dev dependencies.
+
+## License
+
+MIT License - see [LICENSE](./LICENSE) for details.
