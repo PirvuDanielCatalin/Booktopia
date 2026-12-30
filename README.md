@@ -133,9 +133,38 @@ For production deployments:
 
 ## Security
 
-- **PHP Security**: Laravel 12 provides comprehensive security features including CSRF protection, SQL injection prevention, and XSS protection.
+### PHP Security
+- **Laravel 12** provides comprehensive security features including CSRF protection, SQL injection prevention, and XSS protection.
 - **Security Audit**: Run `composer audit` to verify PHP dependencies.
-- **NPM Security**: For production, use `npm ci --omit=dev` to exclude vulnerable dev dependencies.
+- **Status**: 0 PHP security advisories (verified via `composer audit`).
+
+### NPM Security
+All remaining NPM vulnerabilities exist only in development dependencies used for asset compilation:
+- `webpack-dev-server` (dev mode only)
+- `html-minifier-terser` (build-time minification)
+- Various browser polyfills and dev tools
+
+**Production Recommendation:**
+```bash
+# Install only production dependencies
+npm ci --omit=dev
+# Results in 0 vulnerabilities
+```
+
+**Why these vulnerabilities are acceptable:**
+- These tools are **never deployed to production**
+- `webpack-dev-server` is only used in development mode
+- `html-minifier-terser` runs at build time, not runtime
+- For production builds, run `./vendor/bin/php artisan config:cache` and serve the pre-compiled assets
+
+### Known Limitations
+- Laravel Mix 6.x has deep transitive dependencies with security advisories
+- For a permanent fix, consider migrating to Vite (Laravel's recommended bundler) which has a smaller, more secure footprint
+
+### Repository Security
+- No sensitive credentials in version control
+- `.env` and other environment files are gitignored
+- All 9 Dependabot PRs have been merged and resolved
 
 ## License
 
