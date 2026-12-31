@@ -93,24 +93,30 @@ For production deployments:
 
 3. **Important Security Note on NPM Vulnerabilities**
 
-   Running `npm audit` reports a small number of residual vulnerabilities, all in
-   development-only tooling. `package.json` carries an `overrides` block that
-   force-updates the vulnerable transitive packages (websocket-driver, uuid,
-   css-what, webpack-dev-server, ...) to their patched versions. The remainder
-   are not fixable inside the Laravel Mix 6 dependency tree:
+3. **Important Security Note on NPM Vulnerabilities**
 
-   - The `elliptic` chain (elliptic, browserify-sign, create-ecdh,
-     crypto-browserify, node-libs-browser) — `elliptic` is deprecated and no
-     patched release exists.
-   - `html-minifier-terser` — abandoned package; no patched release exists,
-     and `html-loader` (used only by the unused `mix.html()` path) still
-     depends on it.
+    Running `npm audit` reports a small number of residual vulnerabilities, all in
+ development-only tooling. The current count is 8 (5 low, 2 moderate, 1 high).
 
-   These tools are **not deployed to production**. Using `npm ci --omit=dev`
-   excludes all dev dependencies, resulting in **0 vulnerabilities**.
-   The PHP dependency tree (verified via `composer audit`) has
-   **0 security advisories**.
+**Remaining vulnerabilities table:**
 
+| Package | Severity | Reason |
+|---------|----------|--------|
+| elliptic | low | Deprecated; no patched release |
+| browserify-sign | low | Transitive via elliptic |
+| create-ecdh | low | Transitive via elliptic |
+| crypto-browserify | low | Transitive via node-libs-browser |
+| node-libs-browser | low | Transitive via html-loader |
+| html-loader | moderate | Uses html-minifier-terser |
+| html-minifier-terser | high | Abandoned package |
+| laravel-mix | moderate | Flags the dev-dependency tree |
+
+ These tools are **not deployed to production**. Using `npm ci --omit=dev`
+ excludes all dev dependencies, resulting in **0 vulnerabilities**.
+ The PHP dependency tree (verified via `composer audit`) has
+ **0 security advisories**.
+
+## Repository Layout
 ## Repository Layout
 
 | Component | Path | Description |
