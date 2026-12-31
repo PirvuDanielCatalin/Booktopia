@@ -1,16 +1,26 @@
-/node_modules
-/public/hot
-/public/storage
-/storage/*.key
-/vendor
-/.idea
-/.vscode
-/.vagrant
-Homestead.json
-Homestead.yaml
-npm-debug.log
-yarn-error.log
+# Dependencies
+node_modules/
+npm-debug.log*
+public/build/
+
+# Environment
 .env
-.phpunit.result.cache
-/Xampp
-*.zip
+
+# Build artifacts
+public/js/
+public/css/
+
+# BigchainDB key material - generate with: node BigchainDBSingleNode/GenerateNodeKeys.js
+BigchainDBSingleNode/Keys/
+!BigchainDBSingleNode/Keys/.gitkeep
+!BigchainDBSingleNode/Keys/node_keys.example.json
+
+# BigchainDB / Tendermint runtime state and auto-generated validator keys
+BigchainDBSingleNode/MongoDB/
+BigchainDBSingleNode/Tendermint/tendermint/data/
+BigchainDBSingleNode/Tendermint/tendermint/config/priv_validator.json
+BigchainDBSingleNode/Tendermint/tendermint/config/node_key.json
+
+# ZoKrates runtime artifacts (regenerated on every run)
+ZoKratesCLI/GeneratedInfo/*
+!ZoKratesCLI/GeneratedInfo/.gitkeep

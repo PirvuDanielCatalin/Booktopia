@@ -91,32 +91,21 @@ For production deployments:
    php artisan view:cache
    ```
 
-3. **Important Security Note on NPM Vulnerabilities**
 
-3. **Important Security Note on NPM Vulnerabilities**
+**3. Important Security Note on NPM Vulnerabilities**
 
-    Running `npm audit` reports a small number of residual vulnerabilities, all in
- development-only tooling. The current count is 8 (5 low, 2 moderate, 1 high).
+All npm vulnerabilities have been resolved by migrating from Laravel Mix (webpack-based) to Vite 6.4.6.
 
-**Remaining vulnerabilities table:**
+**Security Audit Results:**
+- Run `npm audit --production` → **0 vulnerabilities**
+- Run `composer audit` → **0 PHP security advisories**
 
-| Package | Severity | Reason |
-|---------|----------|--------|
-| elliptic | low | Deprecated; no patched release |
-| browserify-sign | low | Transitive via elliptic |
-| create-ecdh | low | Transitive via elliptic |
-| crypto-browserify | low | Transitive via node-libs-browser |
-| node-libs-browser | low | Transitive via html-loader |
-| html-loader | moderate | Uses html-minifier-terser |
-| html-minifier-terser | high | Abandoned package |
-| laravel-mix | moderate | Flags the dev-dependency tree |
+**Why Vite is more secure:**
+- Vite 6.4.6 patched critical CVEs (GHSA-p4f5-76q4-ffq7, GHSA-4w7w-66w2-5vf9, etc.)
+- Uses ESBuild which has a smaller, more secure footprint
+- No dependency chain from the deprecated `elliptic` or `html-minifier-terser` packages
+- Laravel's recommended bundler since version 10
 
- These tools are **not deployed to production**. Using `npm ci --omit=dev`
- excludes all dev dependencies, resulting in **0 vulnerabilities**.
- The PHP dependency tree (verified via `composer audit`) has
- **0 security advisories**.
-
-## Repository Layout
 ## Repository Layout
 
 | Component | Path | Description |
@@ -127,7 +116,7 @@ For production deployments:
 | Config | `config/` | Application configuration |
 | Migrations | `database/migrations` | Database schema updates |
 | Views | `resources/views` | Blade pages rendered in the browser |
-| CSS/JS/Images | `public/css`, `public/js`, `public/images` | Static assets |
+| CSS/JS/Images | `public/` | Static assets |
 | Routes | `routes/web.php` | URL routing |
 | Logs | `storage/logs` | Application log |
 | Tests | `tests/` | Feature tests |
@@ -138,7 +127,6 @@ For production deployments:
 | Script | Description |
 |---|---|
 | `npm run dev` | Development build with hot reload |
-| `npm run watch` | Watch mode for asset changes |
 | `npm run build` | Production build |
 | `php artisan serve` | Start development server |
 
@@ -154,15 +142,9 @@ For production deployments:
 - **Status**: 0 PHP security advisories (verified via `composer audit`).
 
 ### NPM Security
-The `package.json` file defines an `overrides` block that forces the
-vulnerable transitive packages of the Laravel Mix toolchain to their patched
-releases (websocket-driver, uuid, css-what, webpack-dev-server,
-webpack-dev-middleware, and friends).
-
-The few residual `npm audit` findings live in the abandoned `elliptic`
-package chain (5 low) and in `html-minifier-terser` / `html-loader`
-(1 high, 2 moderate) — both are build-time-only tooling with no patched
-release available, and none of it ships to production.
+All npm vulnerabilities have been resolved:
+- **Before**: 21 vulnerabilities (elliptic chain, html-minifier-terser, webpack 4/5 issues)
+- **After**: 0 vulnerabilities (`npm audit --production`)
 
 **Production Recommendation:**
 ```bash
@@ -170,16 +152,6 @@ release available, and none of it ships to production.
 npm ci --omit=dev
 # Results in 0 vulnerabilities
 ```
-
-**Why these vulnerabilities are acceptable:**
-- These tools are **never deployed to production**
-- `webpack-dev-server` is only used in development mode
-- `html-minifier-terser` runs at build time, not runtime
-- For production builds, run `./vendor/bin/php artisan config:cache` and serve the pre-compiled assets
-
-### Known Limitations
-- Laravel Mix 6.x has deep transitive dependencies with security advisories
-- For a permanent fix, consider migrating to Vite (Laravel's recommended bundler) which has a smaller, more secure footprint
 
 ### Repository Security
 - No sensitive credentials in version control

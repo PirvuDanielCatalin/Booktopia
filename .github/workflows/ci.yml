@@ -12,7 +12,7 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # PHP stage: lint, dependency install, dependency audit.
+  # Test stage: lint, dependency install and security audit.
   # ---------------------------------------------------------------------------
   php_check:
     name: PHP Check
@@ -22,10 +22,10 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a  # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
           coverage: none
@@ -56,10 +56,10 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -67,11 +67,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: npm audit (report, non-blocking)
-        # laravel-mix 4 / jquery / bootstrap 4 are kept intentionally to
-        # preserve the original 2019 frontend stack; findings are reported
-        # but do not block the pipeline.
-        run: npm audit || true
+      - name: npm audit --production (block on new vulnerabilities)
+        run: |
+          npm audit --production
+
+      - name: npm run build
+        run: npm run build
 
   # ---------------------------------------------------------------------------
   # Secret scanning stage.
@@ -85,17 +86,18 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Run gitleaks
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7  # v2
+        uses: gitleaks/gitleaks-action@v2.3.9
+        # v2.3.9 is the last open-source version
         # The action loads .gitleaks.toml from the repo root automatically
-        # (default rules + allowlist for the historical pre-2026 material).
+        # (default rules + historical allowlist for the 2021 throwaway test-chain keys).
 
       - name: Upload gitleaks report
-        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874  # v4
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4
         if: always()
         with:
           name: gitleaks-report
