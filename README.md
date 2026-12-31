@@ -93,14 +93,23 @@ For production deployments:
 
 3. **Important Security Note on NPM Vulnerabilities**
 
-   Running `npm audit` may report vulnerabilities in development dependencies. This is expected and acceptable for production:
-   
-   - All reported vulnerabilities exist only in dev dependencies (webpack-dev-server, html-minifier, etc.)
-   - These tools are **not deployed to production**
-   - Using `npm ci --omit=dev` excludes all dev dependencies, resulting in **0 vulnerabilities**
-   - The PHP dependency tree (verified via `composer audit`) has **0 security advisories**
+   Running `npm audit` reports a small number of residual vulnerabilities, all in
+   development-only tooling. `package.json` carries an `overrides` block that
+   force-updates the vulnerable transitive packages (websocket-driver, uuid,
+   css-what, webpack-dev-server, ...) to their patched versions. The remainder
+   are not fixable inside the Laravel Mix 6 dependency tree:
 
-   This is a known limitation of Laravel Mix 6.x's deep dependency tree. For a permanent fix, consider migrating to Vite (Laravel's recommended bundler) which has a smaller, more secure footprint.
+   - The `elliptic` chain (elliptic, browserify-sign, create-ecdh,
+     crypto-browserify, node-libs-browser) — `elliptic` is deprecated and no
+     patched release exists.
+   - `html-minifier-terser` — abandoned package; no patched release exists,
+     and `html-loader` (used only by the unused `mix.html()` path) still
+     depends on it.
+
+   These tools are **not deployed to production**. Using `npm ci --omit=dev`
+   excludes all dev dependencies, resulting in **0 vulnerabilities**.
+   The PHP dependency tree (verified via `composer audit`) has
+   **0 security advisories**.
 
 ## Repository Layout
 
@@ -139,10 +148,15 @@ For production deployments:
 - **Status**: 0 PHP security advisories (verified via `composer audit`).
 
 ### NPM Security
-All remaining NPM vulnerabilities exist only in development dependencies used for asset compilation:
-- `webpack-dev-server` (dev mode only)
-- `html-minifier-terser` (build-time minification)
-- Various browser polyfills and dev tools
+The `package.json` file defines an `overrides` block that forces the
+vulnerable transitive packages of the Laravel Mix toolchain to their patched
+releases (websocket-driver, uuid, css-what, webpack-dev-server,
+webpack-dev-middleware, and friends).
+
+The few residual `npm audit` findings live in the abandoned `elliptic`
+package chain (5 low) and in `html-minifier-terser` / `html-loader`
+(1 high, 2 moderate) — both are build-time-only tooling with no patched
+release available, and none of it ships to production.
 
 **Production Recommendation:**
 ```bash
