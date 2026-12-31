@@ -17,7 +17,7 @@ $factory->define(App\Model\User::class, function (Faker $faker) {
     return [
         'name' => $faker->name,
         'email' => $faker->unique()->safeEmail,
-        'password' => '$2y$10$TKh8H1.PfQx37YgCzwiKb.KjNyWgaHb9cbcoQgdIVFlYg7B77UdFm', // secret
+        'password' => '$2y$10$z76PZpF4nAVf86t5S53wY.vDuzh6/UanQkgwEPX0Lbqj5jdzdnyqG',
         'remember_token' => \Illuminate\Support\Str::random(10),
     ];
 });

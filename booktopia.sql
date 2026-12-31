@@ -644,13 +644,13 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
-(5, 'Admin', 'admin@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2018-12-24 11:11:46', '2018-12-24 11:11:46'),
-(6, 'Client', 'client@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2018-12-28 16:24:06', '2018-12-28 16:24:06'),
-(7, 'Partner', 'partner@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-01-13 09:21:20', '2019-01-13 09:21:20'),
-(9, 'Demo User 2', 'demo2@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-05-31 15:26:31', '2019-10-27 14:49:12'),
-(10, 'Partner 2', 'partner2@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-06-03 07:16:19', '2019-06-03 07:16:19'),
-(469, 'Demo User 3', 'demo3@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-01-20 12:08:06', '2019-01-20 12:08:06'),
-(470, 'New User', 'newuser@booktopia.com', '$2y$10$E2tf.CqZlTX9EdMGWQmoBOE9/1f.k9wT8k4O49uW.xS/Ql2iVnyPm', NULL, '2019-11-30 15:41:25', '2019-11-30 15:41:25');
+(5, 'Admin', 'admin@booktopia.com', '$2y$10$aQMYQhK02wAn76MKT72p1el/YqkN5lv1wXInh7Q3NJFS1ENVdohVy', NULL, '2018-12-24 11:11:46', '2018-12-24 11:11:46'),
+(6, 'Client', 'client@booktopia.com', '$2y$10$vEK9O2VWYu5bVBlqIoEtWO3j0dNmf9ZxoJq/BtKsDmLalBw3jq82S', NULL, '2018-12-28 16:24:06', '2018-12-28 16:24:06'),
+(7, 'Partner', 'partner@booktopia.com', '$2y$10$3LCKNFMgwKVzY6fEX/nV1u99Im.PwCk5mRDLdn/1QpcHekATmndOC', NULL, '2019-01-13 09:21:20', '2019-01-13 09:21:20'),
+(9, 'Demo User 2', 'demo2@booktopia.com', '$2y$10$1KmXRDXTe.ZBP.OiJSalB.ARyIc2S.dChUf1CWFpepym4XlxaZpHe', NULL, '2019-05-31 15:26:31', '2019-10-27 14:49:12'),
+(10, 'Partner 2', 'partner2@booktopia.com', '$2y$10$b.Cvt705sDGFlPoNAPXBD.7sBQge6JP5uqIJ90tuAvP5mTu.osdFm', NULL, '2019-06-03 07:16:19', '2019-06-03 07:16:19'),
+(469, 'Demo User 3', 'demo3@booktopia.com', '$2y$10$DIEtE9QuTKMoeHCFNcG6hemQYnOf2p8gXq4oF2K8J2qKZYRk2S70.', NULL, '2019-01-20 12:08:06', '2019-01-20 12:08:06'),
+(470, 'New User', 'newuser@booktopia.com', '$2y$10$pGdbKAic/kjvjxxeeMPiIuwqwML/vnfFha0blPj3UtXKF5oIX.q1K', NULL, '2019-11-30 15:41:25', '2019-11-30 15:41:25');
 
 -- --------------------------------------------------------
 
