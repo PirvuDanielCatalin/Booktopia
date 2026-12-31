@@ -20,6 +20,7 @@ export default defineConfig({
       },
     },
   },
+  publicDir: null,
   server: {
     hmr: false,
   },
